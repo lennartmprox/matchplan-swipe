@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchplan Swipe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: verspielt wie eine Dating-App, aber sauber wie ein Messe-Exponat
+   IDEA: Tinder-Kartenstapel – Excel, WhatsApp & Papierkalender sind die Red Flags, Matchplan das Match
+   PICTURE: der Kartenstapel selbst, groß in der Mitte, echte Wischgeste
+   COLOUR and TYPE: tiefes Aubergine #1c1530, Karten weiß, Tennisgelb #e3f04f als Akzent; Space Grotesk + Inter
+   LAYOUT: eine Spalte, Telefonbreite, Stapel – Buttons – Hinweis – Fortschritt */
+:root{color-scheme:dark;--bg:#120d20;--app:#1c1530;--panel:#2a2245;--ink:#f4f1fa;--soft:#b7aecb;--card:#fbfaf7;--cardInk:#1b1626;--cardSoft:#5d566b;--like:#e3f04f;--nope:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow-x:clip}
+.app{width:100%;max-width:400px;background:var(--app);border-radius:28px;padding:18px 18px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font:700 24px/1 'Space Grotesk',Arial,sans-serif;letter-spacing:-.02em}
+.logo b{color:var(--like)}
+.count{font-size:13px;color:var(--soft)}
+.tag{text-align:center;font-size:13px;font-weight:600;color:var(--soft)}
+.stack{position:relative;height:440px;touch-action:none;user-select:none;-webkit-user-select:none}
+.card{position:absolute;inset:0;background:var(--card);color:var(--cardInk);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,.35);will-change:transform;cursor:grab}
+.card.drag{cursor:grabbing}
+.card.back{transform:scale(.94) translateY(16px);filter:brightness(.75);pointer-events:none}
+.hero{height:170px;display:grid;place-items:center;flex:none;position:relative}
+.icon{width:92px;height:92px;border:3px solid rgba(255,255,255,.85);border-radius:18px;display:grid;place-items:center;color:#fff;font:700 30px/1 'Space Grotesk',Arial,sans-serif}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px}
+.name{font:700 30px/1.05 'Space Grotesk',Arial,sans-serif;margin:0}
+.type{font-size:13px;color:var(--cardSoft);margin:0}
+.quote{font-size:16px;margin:6px 0 4px;font-weight:600;line-height:1.4}
+.flags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.flags li{display:flex;gap:8px;align-items:center;font-size:14px}
+.flags svg{flex:none}
+.stamp{position:absolute;top:22px;padding:6px 14px;border:4px solid;border-radius:10px;font:700 28px/1 'Space Grotesk',Arial,sans-serif;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}
+.stamp.l{left:18px;color:#3d7a12;border-color:#3d7a12;transform:rotate(-14deg)}
+.stamp.n{right:18px;color:#c62828;border-color:#c62828;transform:rotate(14deg)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{min-height:64px;border:0;border-radius:16px;background:var(--panel);color:var(--ink);font:600 15px/1 Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:3px solid var(--like);outline-offset:2px}
+.btn.nope svg{stroke:var(--nope)}.btn.like svg{stroke:var(--like)}
+.msg{min-height:24px;text-align:center;font-weight:600;font-size:15px}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#4a4166;transition:background .2s,transform .2s}
+.dots i.on{background:var(--like);transform:scale(1.25)}
+.hint{text-align:center;font-size:13px;color:var(--soft);margin:0}
+.match{position:absolute;inset:0;border-radius:22px;background:linear-gradient(160deg,#4a3b8c,#1c1530 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:28px;animation:pop .45s ease-out both}
+.match h2{font:700 40px/1.05 'Space Grotesk',Arial,sans-serif;margin:0;color:var(--like)}
+.match p{margin:0;color:var(--ink);max-width:28ch}
+.pair{display:flex;gap:12px;margin-bottom:4px}
+.pair span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:700 24px/1 'Space Grotesk',Arial,sans-serif;border:3px solid var(--like)}
+.cta{display:inline-block;background:var(--like);color:#1c1530;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:14px;min-height:44px}
+.insta{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:600;border:2px solid var(--like);padding:12px 20px;border-radius:14px;min-height:44px}
+.again{background:none;border:0;color:var(--soft);font:600 14px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.match{animation:none}.dots i,.btn{transition:none}}
+@media(max-height:700px){.stack{height:400px}.hero{height:140px}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top"><div class="logo">matchplan<b>.</b></div><div class="count" id="count"></div></div>
+<div class="tag">Finde dein perfektes Match</div>
+<div class="stack" id="stack" aria-live="polite"></div>
+<div class="btns">
+<button class="btn nope" id="nope" aria-label="Nope, nach links"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Nope</button>
+<button class="btn like" id="like" aria-label="Like, nach rechts"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Like</button>
+</div>
+<div class="msg" id="msg">Links ablehnen · Rechts liken</div>
+<div class="dots" id="dots"></div>
+<p class="hint">Wische die Karte oder nutze die Buttons bzw. Pfeiltasten.</p>
+</main>
+<script>
+{
+const cards=[
+ {name:'Excel',type:'Der komplizierte Typ',color:'#1e7a4c',icon:'X',quote:'Ich brauche viel Aufmerksamkeit und mache selbst einfache Dinge kompliziert.',flags:['Bindungsprobleme bei mehreren Nutzern','Liebt komplizierte Formeln'],nope:'Endlich Schluss mit Tabellenchaos!',like:'Mutig. Die nächste Formel-Krise kommt bestimmt.'},
+ {name:'WhatsApp',type:'Die anhängliche Person',color:'#1f8a64',icon:'…',quote:'Ich schreibe dir auch nach Feierabend. Ignorieren kannst du mich sowieso nicht.',flags:['87 ungelesene Nachrichten','Kennt keine Feierabendzeiten'],nope:'Tschüss, Nachrichtenchaos!',like:'Viel Spaß mit 87 ungelesenen Nachrichten …'},
+ {name:'Papierkalender',type:'Die alte Liebe',color:'#b86e3c',icon:'31',quote:'Ich bin eher oldschool. Wenn sich etwas ändert, müssen wir ganz von vorne anfangen.',flags:['Nicht besonders flexibel','Verliert schnell den Überblick'],nope:'Zeit für etwas Neues!',like:'Romantisch – aber der Radiergummi wird knapp.'},
+ {name:'Matchplan',type:'Dein perfektes Match',color:'#4a3b8c',icon:'m.',quote:'Ich organisiere deinen Trainingsalltag und schenke dir mehr Zeit für deine wahre Liebe: Tennis.',flags:['Einfacher Einstieg','Persönliche Unterstützung','Digitale Trainingsplanung'],good:true}
+];
+const stack=document.getElementById('stack'),msg=document.getElementById('msg'),dots=document.getElementById('dots'),count=document.getElementById('count');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flagIco='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+const okIco='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3d7a12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
+let i=0,busy=false;
+function cardHTML(c){return `<div class="hero" style="background:${c.color}"><div class="icon">${c.icon}</div><span class="stamp l">LIKE</span><span class="stamp n">NOPE</span></div><div class="body"><h2 class="name">${c.name}</h2><p class="type">${c.type}</p><p class="quote">${c.quote}</p><ul class="flags">${c.flags.map(f=>`<li>${c.good?okIco:flagIco}<span>${f}</span></li>`).join('')}</ul></div>`}
+function render(){
+ stack.innerHTML='';
+ if(i>=cards.length)return;
+ if(cards[i+1]){const b=document.createElement('div');b.className='card back';b.innerHTML=cardHTML(cards[i+1]);stack.appendChild(b)}
+ const f=document.createElement('div');f.className='card';f.innerHTML=cardHTML(cards[i]);f.setAttribute('aria-label',cards[i].name+': '+cards[i].type);stack.appendChild(f);bind(f);
+ dots.innerHTML=cards.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
+ count.textContent=(i+1)+' / '+cards.length;
+}
+function setDrag(el,x,y){
+ el.style.transform=`translate(${x}px,${y}px) rotate(${x/18}deg)`;
+ const p=Math.min(Math.abs(x)/110,1);
+ el.querySelector('.stamp.l').style.opacity=x>0?p:0;
+ el.querySelector('.stamp.n').style.opacity=x<0?p:0;
+ const back=stack.querySelector('.card.back');
+ if(back){const s=.94+.06*p;back.style.transform=`scale(${s}) translateY(${16*(1-p)}px)`;back.style.filter=`brightness(${.75+.25*p})`}
+}
+function bind(el){
+ let sx=0,sy=0,x=0,y=0,t=0,down=false;
+ el.addEventListener('pointerdown',e=>{if(busy)return;down=true;sx=e.clientX;sy=e.clientY;t=performance.now();el.setPointerCapture(e.pointerId);el.classList.add('drag');el.style.transition='none'});
+ el.addEventListener('pointermove',e=>{if(!down)return;x=e.clientX-sx;y=(e.clientY-sy)*.4;setDrag(el,x,y)});
+ const end=()=>{if(!down)return;down=false;el.classList.remove('drag');
+  const v=Math.abs(x)/Math.max(performance.now()-t,1);
+  if(Math.abs(x)>110||(v>.6&&Math.abs(x)>40))decide(x>0?'like':'nope',x,y);
+  else{el.style.transition=reduce?'none':'transform .3s cubic-bezier(.2,.8,.3,1.2)';setDrag(el,0,0);x=y=0;const b=stack.querySelector('.card.back');if(b){b.style.transition='transform .3s, filter .3s'}}};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+function decide(dir,x=0,y=0){
+ if(busy||i>=cards.length)return;
+ const c=cards[i],el=stack.querySelector('.card:not(.back)');
+ if(c.good&&dir==='nope'){ // Matchplan lässt sich nicht wegwischen
+  msg.textContent='Sicher? Gib deinem perfekten Match eine Chance!';
+  el.style.transition=reduce?'none':'transform .35s cubic-bezier(.2,.8,.3,1.3)';setDrag(el,0,0);return}
+ busy=true;
+ msg.textContent=c.good?'It’s a Match!':c[dir];
+ const out=(dir==='like'?1:-1)*(innerWidth+200);
+ el.style.transition=reduce?'none':'transform .35s ease-in';
+ setDrag(el,out,y+40);
+ setTimeout(()=>{i++;busy=false;if(c.good&&dir==='like')showMatch();else render()},reduce?0:320);
+}
+function showMatch(){
+ count.textContent='';dots.innerHTML=cards.map(()=>'<i class="on"></i>').join('');
+ stack.innerHTML=`<div class="match"><div class="pair"><span>Du</span><span style="background:#4a3b8c">m.</span></div><h2>It’s a Match!</h2><p>Mehr Zeit auf dem Platz, weniger Planungschaos. Alle Infos, Preise und dein Demo-Termin auf <b>matchplan.app</b>.</p><a class="cta" href="https://matchplan.app">Zur Website: matchplan.app</a><a class="insta" href="https://www.instagram.com/matchplan.app/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Folge @matchplan.app</a><button class="again" id="again">Nochmal wischen</button></div>`;
+ document.getElementById('again').addEventListener('click',()=>{i=0;msg.textContent='Links ablehnen · Rechts liken';render()});
+}
+document.getElementById('nope').addEventListener('click',()=>decide('nope'));
+document.getElementById('like').addEventListener('click',()=>decide('like'));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')decide('nope');if(e.key==='ArrowRight')decide('like')});
+render();
+}
+</script>
+</body>
+</html>
