@@ -137,6 +137,27 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',Arial,sans-s
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
 @keyframes wiggle{0%,100%{transform:translateX(0) rotate(0)}40%{transform:translateX(34px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.swipehint .arr,.icard.hinted{animation:none}}
+.kind.gold{background:var(--yellow);color:var(--violet)}
+.tile.mp{background:#fff;border:4px solid var(--yellow)}
+.mponly #nope,.mponly #like{opacity:.3;filter:grayscale(1)}
+.mponly #super{transform:scale(1.25);box-shadow:0 0 0 4px rgba(79,195,255,.35),0 0 26px rgba(79,195,255,.7);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(79,195,255,.15),0 0 34px rgba(79,195,255,.9)}}
+.card.nudgeup{animation:nudgeup .8s ease-in-out}
+@keyframes nudgeup{40%{transform:translateY(-36px)}}
+.match.popup{background:rgba(10,6,25,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
+.popbox{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 20px;border-radius:26px;background:radial-gradient(120% 90% at 50% 0%,#4a1fe0,#1a0f3d 75%);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.5);animation:popin .45s cubic-bezier(.2,1.3,.4,1) both}
+.popbox .emo{font:800 13px/1 'DM Sans',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#d9d2ee}
+.popbox h2{margin:0;font:800 30px/1.08 'Figtree',Arial,sans-serif;color:var(--yellow);font-style:italic}
+.popbox h2.bad{color:#ff4d6d}
+.popbox p{margin:0;color:#ece8f7;max-width:30ch}
+.popbox .asshint{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(79,195,255,.12);border:1px solid rgba(79,195,255,.45);color:#bfe9ff;font-weight:700;font-size:14.5px;text-align:left}
+.popbox .asshint svg{flex:none}
+.popbox .ok2{min-height:50px;width:100%;border:0;border-radius:999px;background:var(--yellow);color:var(--violet);font:800 17px 'Figtree',Arial,sans-serif;cursor:pointer}
+.endlogo{width:104px;height:104px;border-radius:50%;background:#fff;display:grid;place-items:center;border:4px solid var(--yellow);box-shadow:0 0 0 8px rgba(245,255,0,.15),0 18px 40px rgba(0,0,0,.4);animation:popin .5s cubic-bezier(.2,1.4,.4,1) both}
+.endlogo img{width:64%;height:auto}
+.endperks{width:100%;max-width:340px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);text-align:left}
+.endperks p{margin:0 0 8px!important;font-weight:700;color:#fff!important}
+.endperks p.note{margin:10px 0 0!important;color:#F5FF00!important}
 @keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,255,0,.6)}100%{box-shadow:0 0 0 24px rgba(245,255,0,0)}}
 .match .pair span:last-child{animation:pulse 1.4s ease-out 2}
@@ -154,7 +175,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',Arial,sans-s
 <button class="act sm" id="super" aria-label="Ass, nach oben"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></button>
 <button class="act lg" id="like" aria-label="In, nach rechts"><svg width="30" height="30" viewBox="0 0 24 24" fill="#57FF9B"><path d="M12 21s-8-5-8-11.2A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8 3.3C20 16 12 21 12 21z"/></svg></button>
 </div>
-<p class="hint">Wischen: links OUT · rechts IN · nach oben ASS – am Ende wartet dein perfekter Partner</p>
+<p class="hint">Wischen: links OUT · rechts IN · nach oben ASS</p>
 </main>
 <script>
 {
@@ -179,6 +200,7 @@ const cards=[
  {id:'signup',kind:'green',scene:BALLS,name:'Online-Anmeldung',type:'Die Unkomplizierte',bg:'radial-gradient(120% 90% at 50% 30%,#3fd88a,#0c6b47)',tile:ICON.signup,bio:'„Spieler und Eltern melden sich selbst an – rund um die Uhr, ohne Nachrichten-Pingpong.“',flags:['Anmeldung rund um die Uhr','Keine Anfrage geht verloren'],perk:'Anmeldung ohne Nachrichten-Pingpong',inn:'Match! Nie wieder Zettelwirtschaft.',out:'Sicher? Dann geht das Pingpong weiter.'},
  {id:'cal',kind:'red',scene:SC.cork,name:'Papierkalender',age:'∞',type:'Die alte Liebe',bg:'radial-gradient(120% 90% at 50% 30%,#d79a63,#7a4420)',tile:CAL,bio:'„Ich bin eher oldschool. Wenn sich etwas ändert, müssen wir ganz von vorne anfangen.“',flags:['Kommt nie über die Grundlinie hinaus','Verliert schnell den Spielstand'],out:'Zeit für etwas Neues!',inn:'Romantisch – aber der Radiergummi wird knapp.'},
  {id:'plan',kind:'green',scene:BALLS,name:'Saisonplanung',type:'Der Überblick-Typ',bg:'radial-gradient(120% 90% at 50% 30%,#5a2df0,#1c0a6b)',tile:ICON.plan,bio:'„Gruppen, Plätze und Trainer in einem Kalender – Kollisionen sehe ich, bevor sie passieren.“',flags:['Alle Gruppen auf einen Blick','Kollisionen? Nicht mit mir'],perk:'Die ganze Saison auf einen Blick',inn:'Überblick gewonnen – Spiel für dich!',out:'Sicher? Das Chaos wartet schon.'},
+ {id:'mp',kind:'mp',superOnly:true,scene:SC.court,name:'Matchplan',type:'Dein perfekter Partner',bg:'radial-gradient(120% 90% at 50% 30%,#3408BC,#14063f)',tile:`<img src="${IMG.sig}" alt="Matchplan-Logo">`,bio:'„Ich plane deine Saison, nehme Anmeldungen an und schenke dir Zeit für dein eigenes Tennis. Aber ich nehme nur ein Ass – kein einfaches Like.“',flags:['Alles in einer App','Nur als Ass zu haben'],out:'',inn:''},
  {id:'support',kind:'green',scene:BALLS,name:'Persönliche Begleitung',type:'Der Treue',bg:'radial-gradient(120% 90% at 50% 30%,#8f6bff,#3408BC)',tile:ICON.support,bio:'„Ich lasse dich beim Umstieg nicht allein – mit persönlichem Ansprechpartner und Hilfe bei der Datenübernahme.“',flags:['Persönlicher Ansprechpartner','Hilfe bei der Datenübernahme'],perk:'Persönliche Begleitung beim Umstieg',inn:'Treue zahlt sich aus!',out:'Sicher? Allein ist der Umstieg schwerer.'}
 ];
 const deck=document.getElementById('deck'),toastEl=document.getElementById('toast'),count=document.getElementById('count');
@@ -186,15 +208,15 @@ const btn={nope:document.getElementById('nope'),like:document.getElementById('li
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flagIco='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>';
 const okIco='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
-let i=0,busy=false,hist=[],votes={},tt;
+let i=0,busy=false,hist=[],votes={},tt,popShown=false;
 function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1800)}
 function cardEl(c,back){
- const g=c.kind==='green';
+ const g=c.kind!=='red',mpc=c.kind==='mp';
  const el=document.createElement('div');el.className='card'+(back?' back':'');
- el.innerHTML=`<div class="photo" style="background:${c.bg}">${c.scene||''}<div class="tile${g?' pos':''}">${c.tile}</div></div>
+ el.innerHTML=`<div class="photo" style="background:${c.bg}">${c.scene||''}<div class="tile${g?' pos':''}${mpc?' mp':''}">${c.tile}</div></div>
  <span class="stamp l">IN</span><span class="stamp n">OUT!</span><span class="stamp s">ASS</span>
  <div class="shade"></div>
- <div class="info"><span class="kind ${g?'green':'red'}">${g?'Green Flag':'Red Flag'}</span>
+ <div class="info"><span class="kind ${mpc?'gold':g?'green':'red'}">${mpc?'Perfect Match':g?'Green Flag':'Red Flag'}</span>
  <h2 class="name">${c.name}${c.age?` <small>${c.age}</small>`:''}</h2>
  <p class="type">${g?okIco:flagIco} ${c.type}</p>
  <div class="chips">${c.flags.map(f=>`<span class="chip ${g?'green':'red'}">${g?okIco:flagIco}${f}</span>`).join('')}</div>
@@ -209,6 +231,8 @@ function render(){
  if(cards[i+1])deck.insertBefore(cardEl(cards[i+1],true),toastEl);
  const f=cardEl(cards[i],false);deck.insertBefore(f,toastEl);bind(f);
  count.textContent=(i+1)+' / '+cards.length;
+ document.body.classList.toggle('mponly',!!cards[i].superOnly);
+ if(cards[i].superOnly&&!popShown){popShown=true;mpPopup()}
  btn.rew.disabled=hist.length===0;
 }
 function setPos(el,x,y,anim){
@@ -232,6 +256,7 @@ function bind(el){
   else if(Math.abs(x)>110||(vx>.6&&Math.abs(x)>45))decide(x>0?'like':'nope',x,y);
   else setPos(el,0,0,'transform .35s cubic-bezier(.2,.8,.3,1.25)')};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ el.addEventListener('animationend',()=>el.classList.remove('nudgeup'));
 }
 function fly(el,dir,x,y){
  const W=innerWidth+300,H=innerHeight+300;
@@ -240,9 +265,10 @@ function fly(el,dir,x,y){
 function decide(dir,x=0,y=0){
  if(busy||i>=cards.length)return;
  const c=cards[i],el=deck.querySelector('.card:not(.back)');
+ if(c.superOnly&&dir!=='super'){toast(dir==='nope'?'Matchplan wegwischen? Nicht mit uns. Nur ein Ass zählt!':'Ein Like reicht nicht – Matchplan will ein Ass! Wisch nach oben.');setPos(el,0,0,'transform .35s cubic-bezier(.2,.8,.3,1.25)');requestAnimationFrame(()=>{el.classList.remove('nudgeup');void el.offsetWidth;el.classList.add('nudgeup')});return}
  if(!x&&!y)setPos(el,dir==='like'?40:dir==='nope'?-40:0,dir==='super'?-40:0);
  busy=true;votes[c.id]=dir;
- toast(dir==='nope'?c.out:dir==='super'?(c.kind==='green'?'Ass! Volltreffer.':'Ein Ass für '+c.name+'? Wirklich?'):c.inn);
+ toast(c.superOnly?'Ass! Ihr seid ein perfektes Match.':dir==='nope'?c.out:dir==='super'?(c.kind!=='red'?'Ass! Volltreffer.':'Ein Ass für '+c.name+'? Wirklich?'):c.inn);
  requestAnimationFrame(()=>fly(el,dir,x,y));
  setTimeout(()=>{hist.push(i);i++;busy=false;if(i>=cards.length)reveal();else render()},reduce?0:360);
 }
@@ -277,42 +303,41 @@ function bindLead(f,tag){
  });
 }
 function done(f,h,t){f.classList.add('done');f.innerHTML='';const a=document.createElement('h3');a.textContent=h;const b=document.createElement('p');b.className='sub';b.textContent=t;f.append(a,b)}
-function reveal(){
- count.textContent='';toastEl.classList.remove('show');btn.rew.disabled=true;
- const reds=cards.filter(c=>c.kind==='red'),greens=cards.filter(c=>c.kind==='green');
- const redLiked=reds.filter(c=>votes[c.id]&&votes[c.id]!=='nope');
- const n=redLiked.length;
- if(n>=2)complicated(redLiked);else partner(redLiked);
-}
-function overlay(label){const m=document.createElement('div');m.className='match';m.setAttribute('role','dialog');m.setAttribute('aria-label',label);document.body.appendChild(m);return m}
-function complicated(redLiked){
- const m=overlay('Beziehungsstatus');
- const names=redLiked.map(c=>c.name);
- const list=names.length>1?names.slice(0,-1).join(', ')+' und '+names[names.length-1]:names[0];
- m.innerHTML=`<p class="pre">Beziehungsstatus:</p>
- <h2 class="status">Es ist kompliziert.</h2>
- <div class="exes">${redLiked.map(c=>`<span class="ex"><span class="av">${c.tile}</span><b>${c.name}</b><small>${c.flags[0]}</small></span>`).join('')}</div>
- <p class="drama">Du hast ${n2w(redLiked.length)} Red Flags nach rechts gewischt: ${list}. Du stehst wohl auf Drama.</p>
- <button class="cta p way" type="button">Gibt es einen Ausweg?</button>`;
- m.querySelector('.way').addEventListener('click',()=>{m.remove();partner(redLiked)});
-}
+function redLikedNow(){return cards.filter(c=>c.kind==='red'&&votes[c.id]&&votes[c.id]!=='nope')}
 function n2w(k){return ['keine','eine','zwei','drei'][k]||String(k)}
-function partner(redLiked){
+function overlay(label){const m=document.createElement('div');m.className='match';m.setAttribute('role','dialog');m.setAttribute('aria-label',label);document.body.appendChild(m);return m}
+function mpPopup(){
+ const r=redLikedNow(),n=r.length;
+ const names=r.map(c=>c.name),list=names.length>1?names.slice(0,-1).join(', ')+' und '+names[names.length-1]:names[0];
+ const t=[
+  {emo:'Moment mal …',h:'Da ist jemand ganz Besonderes!',p:'Keine einzige Red Flag nach rechts gewischt. Du weißt, was du willst – und jetzt steht es vor dir.'},
+  {emo:'Fast perfekt …',h:`${list} hat dich noch im Griff.`,p:'Eine Red Flag ist durchgerutscht. Aber schau mal, wer da gerade um die Ecke kommt.'},
+  {emo:'Beziehungsstatus:',h:'Es ist kompliziert.',bad:true,p:`Du hast ${list} nach rechts gewischt. Klingt nach Drama – Zeit für einen Neuanfang?`},
+  {emo:'Beziehungsstatus:',h:'Red-Flag-Magnet!',bad:true,p:`Drei von drei Red Flags: ${list}. Du stehst auf Drama. Zum Glück gibt es einen Ausweg …`}
+ ][Math.min(n,3)];
+ const m=overlay('Matchplan erscheint');m.classList.add('popup');
+ m.innerHTML=`<div class="popbox"><span class="emo">${t.emo}</span><h2${t.bad?' class="bad"':''}>${t.h}</h2>
+ ${n?`<div class="exes">${r.map(c=>`<span class="ex"><span class="av">${c.tile}</span><b>${c.name}</b></span>`).join('')}</div>`:''}
+ <p>${t.p}</p>
+ <div class="asshint"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span>Matchplan gibt es nur als Ass: Wisch nach oben!</span></div>
+ <button class="ok2" type="button">${n>=2?'Zeig mir den Ausweg':'Zeig ihn mir'}</button></div>`;
+ const b=m.querySelector('.ok2');b.addEventListener('click',()=>m.remove());b.focus();
+}
+function reveal(){
+ count.textContent='';toastEl.classList.remove('show');btn.rew.disabled=true;document.body.classList.remove('mponly');
+ const redLiked=redLikedNow(),n=redLiked.length;
  const greens=cards.filter(c=>c.kind==='green');
  const liked=greens.filter(c=>votes[c.id]&&votes[c.id]!=='nope');
- const aces=cards.filter(c=>votes[c.id]==='super'&&c.kind==='green').length;
- const n=redLiked.length,g=liked.length;
- const exit=n>=2;
+ const exit=n>=2,g=liked.length;
  const list=(liked.length?liked:greens).map(c=>`<li>${okIco}<span>${c.perk}</span></li>`).join('');
- const pre=n===0?'Alle Red Flags aussortiert. Und jetzt …':n===1?`Fast perfekt – aber ${redLiked[0].name} hat dich noch im Griff.`:'Zeit für einen Neuanfang.';
- const intro=exit?'Wir helfen dir beim Schlussmachen – inklusive Datenübernahme aus Excel. Und dann gibt’s:':liked.length===greens.length?'Alles, was du magst – in einem Partner:':liked.length?'Vereint, was du magst – und noch mehr:':'Vielleicht überzeugt dich das hier:';
- const note=n===1?`<p class="note">Keine Sorge: Die Trennung von ${redLiked[0].name} übernehmen wir.</p>`:'';
- const tag=(exit?'Ausweg':aces?'Super Match':'Match')+` (Red Flags ${n}, Green Flags ${g})`;
- const m=overlay('Dein perfekter Partner');
- m.innerHTML=`<p class="pre">${pre}</p>
- <div class="partner"><div class="pscene">${SC.court}<img src="${IMG.sig}" alt="Matchplan-Logo"></div>
- <div class="pinfo"><span class="kind green">${exit?'Dein Ausweg':'Dein perfekter Partner'}</span><h2>Matchplan</h2><p>${intro}</p><ul class="perks">${list}</ul>${note}</div></div>
- <h3 class="matchline">${exit?'Neustart!':aces?'Super Match!':'It’s a Match!'}</h3>
+ const pre=n===0?'Du und Matchplan habt euch ein Ass gegeben.':n===1?`Fast perfekt – nur ${redLiked[0].name} steht noch im Weg.`:'Zeit für einen Neuanfang mit Matchplan.';
+ const note=n===1?`<p class="note">Keine Sorge: Die Trennung von ${redLiked[0].name} übernehmen wir.</p>`:exit?`<p class="note">Wir helfen dir beim Schlussmachen – inklusive Datenübernahme.</p>`:'';
+ const tag=(exit?'Ausweg':'Match')+` (Red Flags ${n}, Green Flags ${g})`;
+ const m=overlay('Dein Match');
+ m.innerHTML=`<div class="endlogo"><img src="${IMG.sig}" alt="Matchplan-Logo"></div>
+ <h3 class="matchline">${exit?'Neustart!':'It’s a Match!'}</h3>
+ <p class="pre">${pre}</p>
+ <div class="endperks"><p>${liked.length?'Das bekommst du mit Matchplan:':'Das könnte dich überzeugen:'}</p><ul class="perks">${list}</ul>${note}</div>
  <form class="lead" novalidate>
  <h3>${exit?'Sollen wir dir beim Schlussmachen helfen?':'Aufschlag bei dir: Willst du zuerst angeschrieben werden?'}</h3>
  <p class="sub">Lass deine E-Mail da – Matchplan meldet sich persönlich bei dir.</p>
@@ -325,14 +350,14 @@ function partner(redLiked){
  <div class="btnrow"><a class="cta p" href="https://matchplan.app">Zur Website: matchplan.app</a>
  <a class="cta o" href="https://www.instagram.com/matchplan.app/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Folge @matchplan.app</a></div>
  <button class="again">Nochmal swipen</button>`;
- m.querySelector('.again').addEventListener('click',()=>{m.remove();i=0;hist=[];votes={};render();showIntro()});
+ m.querySelector('.again').addEventListener('click',()=>{m.remove();i=0;hist=[];votes={};popShown=false;render();showIntro()});
  bindLead(m.querySelector('.lead'),tag);
 }
 function showIntro(){
  const m=overlay('Spielanleitung');m.classList.add('intro');
  m.innerHTML=`<div class="icard"><span class="stamp l">IN</span><img class="full" src="${IMG.full}" alt="Matchplan">
  <h2>Finde dein <em>perfektes Match</em></h2>
- <p class="lede">Deine Saisonplanung sucht einen Partner. Wisch dich durch die Profile – am Ende wartet dein perfektes Match.</p>
+ <p class="lede">Deine Saisonplanung sucht einen Partner. Wisch dich durch die Profile – irgendwo wartet dein perfektes Match.</p>
  <div class="flagsrow"><span class="kind red">Red Flag</span><span class="kind green">Green Flag</span></div>
  <ul class="howto">
  <li><span class="g"><svg width="22" height="22" viewBox="0 0 24 24" fill="#57FF9B"><path d="M12 21s-8-5-8-11.2A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8 3.3C20 16 12 21 12 21z"/></svg></span><span><b>Nach rechts: IN</b><span class="t">Das gefällt dir.</span></span></li>
