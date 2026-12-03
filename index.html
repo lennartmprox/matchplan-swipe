@@ -128,6 +128,15 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',Arial,sans-s
 .howto span.t{font-size:14px;color:#d9d2ee}
 .flagsrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .start{min-height:52px;width:100%;max-width:300px;border:0;border-radius:999px;background:var(--yellow);color:var(--violet);font:800 18px 'Figtree',Arial,sans-serif;cursor:pointer}
+.icard{position:relative;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 18px 18px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.35);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.icard.drag{cursor:grabbing}
+.icard .stamp.l{top:22px;left:16px;font-size:34px}
+.swipehint{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:4px;padding:12px 14px;border-radius:999px;border:2px dashed rgba(87,255,155,.55);color:#57FF9B;white-space:nowrap;font:800 15px 'Figtree',Arial,sans-serif;background:rgba(87,255,155,.07)}
+.swipehint .arr{display:inline-flex;animation:nudge 1.3s ease-in-out infinite}
+.icard.hinted{animation:wiggle .9s ease-in-out 2}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+@keyframes wiggle{0%,100%{transform:translateX(0) rotate(0)}40%{transform:translateX(34px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.swipehint .arr,.icard.hinted{animation:none}}
 @keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,255,0,.6)}100%{box-shadow:0 0 0 24px rgba(245,255,0,0)}}
 .match .pair span:last-child{animation:pulse 1.4s ease-out 2}
@@ -321,7 +330,7 @@ function partner(redLiked){
 }
 function showIntro(){
  const m=overlay('Spielanleitung');m.classList.add('intro');
- m.innerHTML=`<img class="full" src="${IMG.full}" alt="Matchplan">
+ m.innerHTML=`<div class="icard"><span class="stamp l">IN</span><img class="full" src="${IMG.full}" alt="Matchplan">
  <h2>Finde dein <em>perfektes Match</em></h2>
  <p class="lede">Deine Saisonplanung sucht einen Partner. Wisch dich durch die Profile – am Ende wartet dein perfektes Match.</p>
  <div class="flagsrow"><span class="kind red">Red Flag</span><span class="kind green">Green Flag</span></div>
@@ -330,10 +339,21 @@ function showIntro(){
  <li><span class="g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span><b>Nach links: OUT!</b><span class="t">Nicht dein Typ.</span></span></li>
  <li><span class="g"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></span><span><b>Nach oben: ASS</b><span class="t">Absoluter Favorit.</span></span></li>
  </ul>
- <button class="start" type="button">Los geht’s!</button>`;
- const go=()=>{m.remove();render()};
- m.querySelector('.start').addEventListener('click',go);
- m.querySelector('.start').focus();
+ <div class="swipehint" role="button" tabindex="0" aria-label="Spiel starten: nach rechts swipen oder Pfeiltaste rechts">Nach rechts swipen zum Starten <span class="arr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div>`;
+ const c=m.querySelector('.icard'),st=c.querySelector('.stamp.l');
+ let sx=0,x=0,t=0,down=false,gone=false;
+ const pos=(v,a)=>{c.style.transition=a&&!reduce?a:'none';c.style.transform=`translateX(${v}px) rotate(${v/22}deg)`;st.style.opacity=Math.max(0,Math.min(v/100,1))};
+ const go=()=>{if(gone)return;gone=true;removeEventListener('keydown',key,true);pos(innerWidth+300,'transform .4s ease-in');m.style.transition='opacity .4s';m.style.opacity=0;setTimeout(()=>{m.remove();render()},reduce?0:380)};
+ const key=e=>{if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();go()}};
+ addEventListener('keydown',key,true);
+ c.addEventListener('pointerdown',e=>{if(gone)return;down=true;sx=e.clientX;x=0;t=performance.now();c.classList.remove('hinted');c.classList.add('drag');c.setPointerCapture(e.pointerId)});
+ c.addEventListener('pointermove',e=>{if(!down)return;const d=e.clientX-sx;x=d<0?d*.25:d;pos(x)});
+ const end=()=>{if(!down)return;down=false;c.classList.remove('drag');const v=x/Math.max(performance.now()-t,1);
+  if(x>100||(v>.6&&x>45))go();
+  else{pos(0,'transform .35s cubic-bezier(.2,.8,.3,1.25)');if(Math.abs(x)<6){void c.offsetWidth;c.classList.add('hinted')}}};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ c.addEventListener('animationend',()=>c.classList.remove('hinted'));
+ m.querySelector('.swipehint').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
 }
 btn.nope.addEventListener('click',()=>decide('nope'));
 btn.like.addEventListener('click',()=>decide('like'));
