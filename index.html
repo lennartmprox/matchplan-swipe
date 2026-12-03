@@ -101,6 +101,22 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',Arial,sans-s
 .matchline{margin:0;font:800 40px/1 'Figtree',Arial,sans-serif;color:var(--yellow);font-style:italic;animation:fade .5s ease-out .6s both}
 @keyframes popin{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.partner,.matchline{animation:none}}
+.match .status{margin:0;font:800 40px/1.05 'Figtree',Arial,sans-serif;color:#ff4d6d;font-style:italic}
+.exes{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ex{width:96px;display:flex;flex-direction:column;align-items:center;gap:5px;animation:popin .5s cubic-bezier(.2,1.4,.4,1) both}
+.ex:nth-child(2){animation-delay:.12s}.ex:nth-child(3){animation-delay:.24s}
+.ex .av{width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;border:3px solid #ff4d6d;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.ex .av img,.ex .av svg{width:62%;height:62%;object-fit:contain}
+.ex b{font:800 14px/1.1 'Figtree',Arial,sans-serif;color:#fff}
+.ex small{font-size:12px;line-height:1.25;color:#ffc2cd;text-align:center}
+.drama{margin:0;max-width:30ch;color:#ece8f7}
+.way{border:0;cursor:pointer;width:100%;max-width:300px;font:700 16px 'DM Sans',Arial,sans-serif}
+.note{margin:4px 0 0!important;font-size:13.5px!important;color:#F5FF00!important;font-weight:600}
+.board{width:100%;max-width:330px;background:#0b2a1a;border:3px solid #2e5d43;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;font-family:'Figtree',Arial,sans-serif;text-align:left}
+.board .row{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;color:#fff}
+.board b{min-width:34px;text-align:center;padding:2px 8px;border-radius:6px;font-size:20px;background:#163b27}
+.board b.r{color:#ff8fa3}.board b.g{color:#57FF9B}
+.board p{margin:2px 0 0;font:600 13.5px/1.35 'DM Sans',Arial,sans-serif;color:#d7ffe8}
 @keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,255,0,.6)}100%{box-shadow:0 0 0 24px rgba(245,255,0,0)}}
 .match .pair span:last-child{animation:pulse 1.4s ease-out 2}
@@ -226,7 +242,8 @@ function bindLead(f,tag){
   if(!f.consent.checked){err.textContent='Bitte bestätige kurz, dass wir dich kontaktieren dürfen.';return}
   const b=f.querySelector('button');b.disabled=true;
   const liked=cards.filter(c=>c.kind==='green'&&votes[c.id]&&votes[c.id]!=='nope').map(c=>c.name).join(', ');
-  const data={email,name,quelle:'Swipe-Spiel',match:tag,gelikt:liked||'-',zeit:new Date().toISOString()};
+  const redl=cards.filter(c=>c.kind==='red'&&votes[c.id]&&votes[c.id]!=='nope').map(c=>c.name).join(', ');
+  const data={email,name,quelle:'Swipe-Spiel',ergebnis:tag,green_flags_gelikt:liked||'-',red_flags_gelikt:redl||'-',zeit:new Date().toISOString()};
   if(FORM_ENDPOINT){
    try{const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
     if(!r.ok)throw new Error(r.status);
@@ -242,31 +259,54 @@ function bindLead(f,tag){
 function done(f,h,t){f.classList.add('done');f.innerHTML='';const a=document.createElement('h3');a.textContent=h;const b=document.createElement('p');b.className='sub';b.textContent=t;f.append(a,b)}
 function reveal(){
  count.textContent='';toastEl.classList.remove('show');btn.rew.disabled=true;
+ const reds=cards.filter(c=>c.kind==='red'),greens=cards.filter(c=>c.kind==='green');
+ const redLiked=reds.filter(c=>votes[c.id]&&votes[c.id]!=='nope');
+ const n=redLiked.length;
+ if(n>=2)complicated(redLiked);else partner(redLiked);
+}
+function overlay(label){const m=document.createElement('div');m.className='match';m.setAttribute('role','dialog');m.setAttribute('aria-label',label);document.body.appendChild(m);return m}
+function complicated(redLiked){
+ const m=overlay('Beziehungsstatus');
+ const names=redLiked.map(c=>c.name);
+ const list=names.length>1?names.slice(0,-1).join(', ')+' und '+names[names.length-1]:names[0];
+ m.innerHTML=`<p class="pre">Beziehungsstatus:</p>
+ <h2 class="status">Es ist kompliziert.</h2>
+ <div class="exes">${redLiked.map(c=>`<span class="ex"><span class="av">${c.tile}</span><b>${c.name}</b><small>${c.flags[0]}</small></span>`).join('')}</div>
+ <p class="drama">Du hast ${n2w(redLiked.length)} Red Flags nach rechts gewischt: ${list}. Du stehst wohl auf Drama.</p>
+ <button class="cta p way" type="button">Gibt es einen Ausweg?</button>`;
+ m.querySelector('.way').addEventListener('click',()=>{m.remove();partner(redLiked)});
+}
+function n2w(k){return ['keine','eine','zwei','drei'][k]||String(k)}
+function partner(redLiked){
  const greens=cards.filter(c=>c.kind==='green');
  const liked=greens.filter(c=>votes[c.id]&&votes[c.id]!=='nope');
- const aces=greens.filter(c=>votes[c.id]==='super').length;
- const redsOut=cards.filter(c=>c.kind==='red'&&votes[c.id]==='nope').length;
+ const aces=cards.filter(c=>votes[c.id]==='super'&&c.kind==='green').length;
+ const n=redLiked.length,g=liked.length;
+ const exit=n>=2;
  const list=(liked.length?liked:greens).map(c=>`<li>${okIco}<span>${c.perk}</span></li>`).join('');
- const intro=liked.length===greens.length?'Alles, was du magst – in einem Partner:':liked.length?'Vereint, was du magst – und noch mehr:':'Vielleicht überzeugt dich das hier:';
- const tag=aces?'Super Match':'Match';
- const m=document.createElement('div');m.className='match';m.setAttribute('role','dialog');m.setAttribute('aria-label','Dein perfekter Partner');
- m.innerHTML=`<p class="pre">${redsOut===3?'Alle Red Flags aussortiert. Und jetzt …':'Und jetzt …'}</p>
+ const pre=n===0?'Alle Red Flags aussortiert. Und jetzt …':n===1?`Fast perfekt – aber ${redLiked[0].name} hat dich noch im Griff.`:'Zeit für einen Neuanfang.';
+ const intro=exit?'Wir helfen dir beim Schlussmachen – inklusive Datenübernahme aus Excel. Und dann gibt’s:':liked.length===greens.length?'Alles, was du magst – in einem Partner:':liked.length?'Vereint, was du magst – und noch mehr:':'Vielleicht überzeugt dich das hier:';
+ const note=n===1?`<p class="note">Keine Sorge: Die Trennung von ${redLiked[0].name} übernehmen wir.</p>`:'';
+ const comment=g>n?'Klarer Sieg für die Green Flags!':g===n?'Knappes Match – mit Matchplan wird’s ein glatter Sieg.':'Die Red Flags führen – Zeit für den Comeback-Satz.';
+ const tag=(exit?'Ausweg':aces?'Super Match':'Match')+` (Red Flags ${n}, Green Flags ${g})`;
+ const m=overlay('Dein perfekter Partner');
+ m.innerHTML=`<p class="pre">${pre}</p>
  <div class="partner"><div class="pscene">${SC.court}<img src="${IMG.sig}" alt="Matchplan-Logo"></div>
- <div class="pinfo"><span class="kind green">Dein perfekter Partner</span><h2>Matchplan</h2><p>${intro}</p><ul class="perks">${list}</ul></div></div>
- <h3 class="matchline">${aces?'Super Match!':'It’s a Match!'}</h3>
+ <div class="pinfo"><span class="kind green">${exit?'Dein Ausweg':'Dein perfekter Partner'}</span><h2>Matchplan</h2><p>${intro}</p><ul class="perks">${list}</ul>${note}</div></div>
+ <div class="board" aria-label="Spielstand: Red Flags ${n}, Green Flags ${g}"><div class="row"><span>Red Flags</span><b class="r">${n}</b></div><div class="row"><span>Green Flags</span><b class="g">${g}</b></div><p>${comment}</p></div>
+ <h3 class="matchline">${exit?'Neustart!':aces?'Super Match!':'It’s a Match!'}</h3>
  <form class="lead" novalidate>
- <h3>Aufschlag bei dir: Willst du zuerst angeschrieben werden?</h3>
+ <h3>${exit?'Sollen wir dir beim Schlussmachen helfen?':'Aufschlag bei dir: Willst du zuerst angeschrieben werden?'}</h3>
  <p class="sub">Lass deine E-Mail da – Matchplan meldet sich persönlich bei dir.</p>
  <input type="text" name="name" autocomplete="name" placeholder="Dein Name (optional)" aria-label="Name (optional)">
  <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="deine@mail.de" aria-label="E-Mail-Adresse" required>
  <label class="ok"><input type="checkbox" name="consent" required><span>Ich bin einverstanden, dass Matchplan mich per E-Mail zu Matchplan kontaktiert. Widerruf jederzeit an ${CONTACT}. Mehr in der Datenschutzerklärung auf matchplan.app.</span></label>
  <p class="err" aria-live="polite"></p>
- <button type="submit">Ja, schreibt mir zuerst!</button>
+ <button type="submit">${exit?'Ja, helft mir!':'Ja, schreibt mir zuerst!'}</button>
  </form>
  <div class="btnrow"><a class="cta p" href="https://matchplan.app">Zur Website: matchplan.app</a>
  <a class="cta o" href="https://www.instagram.com/matchplan.app/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Folge @matchplan.app</a></div>
  <button class="again">Nochmal swipen</button>`;
- document.body.appendChild(m);
  m.querySelector('.again').addEventListener('click',()=>{m.remove();i=0;hist=[];votes={};render()});
  bindLead(m.querySelector('.lead'),tag);
 }
