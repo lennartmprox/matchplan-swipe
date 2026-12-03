@@ -287,13 +287,11 @@ function partner(redLiked){
  const pre=n===0?'Alle Red Flags aussortiert. Und jetzt …':n===1?`Fast perfekt – aber ${redLiked[0].name} hat dich noch im Griff.`:'Zeit für einen Neuanfang.';
  const intro=exit?'Wir helfen dir beim Schlussmachen – inklusive Datenübernahme aus Excel. Und dann gibt’s:':liked.length===greens.length?'Alles, was du magst – in einem Partner:':liked.length?'Vereint, was du magst – und noch mehr:':'Vielleicht überzeugt dich das hier:';
  const note=n===1?`<p class="note">Keine Sorge: Die Trennung von ${redLiked[0].name} übernehmen wir.</p>`:'';
- const comment=g>n?'Klarer Sieg für die Green Flags!':g===n?'Knappes Match – mit Matchplan wird’s ein glatter Sieg.':'Die Red Flags führen – Zeit für den Comeback-Satz.';
  const tag=(exit?'Ausweg':aces?'Super Match':'Match')+` (Red Flags ${n}, Green Flags ${g})`;
  const m=overlay('Dein perfekter Partner');
  m.innerHTML=`<p class="pre">${pre}</p>
  <div class="partner"><div class="pscene">${SC.court}<img src="${IMG.sig}" alt="Matchplan-Logo"></div>
  <div class="pinfo"><span class="kind green">${exit?'Dein Ausweg':'Dein perfekter Partner'}</span><h2>Matchplan</h2><p>${intro}</p><ul class="perks">${list}</ul>${note}</div></div>
- <div class="board" aria-label="Spielstand: Red Flags ${n}, Green Flags ${g}"><div class="row"><span>Red Flags</span><b class="r">${n}</b></div><div class="row"><span>Green Flags</span><b class="g">${g}</b></div><p>${comment}</p></div>
  <h3 class="matchline">${exit?'Neustart!':aces?'Super Match!':'It’s a Match!'}</h3>
  <form class="lead" novalidate>
  <h3>${exit?'Sollen wir dir beim Schlussmachen helfen?':'Aufschlag bei dir: Willst du zuerst angeschrieben werden?'}</h3>
