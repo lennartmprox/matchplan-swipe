@@ -172,10 +172,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',Arial,sans-s
 <div class="actions">
 <button class="act sm" id="rewind" aria-label="Zurück zur letzten Karte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5FF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
 <button class="act lg" id="nope" aria-label="Out, nach links"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-<button class="act sm" id="super" aria-label="Ass, nach oben"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></button>
+<button class="act sm" id="super" aria-label="Super Like, nach oben"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></button>
 <button class="act lg" id="like" aria-label="In, nach rechts"><svg width="30" height="30" viewBox="0 0 24 24" fill="#57FF9B"><path d="M12 21s-8-5-8-11.2A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8 3.3C20 16 12 21 12 21z"/></svg></button>
 </div>
-<p class="hint">Wischen: links OUT · rechts IN · nach oben ASS</p>
+<p class="hint">Wischen: links OUT · rechts IN · nach oben SUPER LIKE</p>
 </main>
 <script>
 {
@@ -195,13 +195,13 @@ const BALLS='<svg class="scene" viewBox="0 0 400 700" preserveAspectRatio="xMidY
 /* Karten: rot = alte Planung (Red Flags), grün = was Matchplan verspricht */
 const cards=[
  {id:'xl',kind:'red',scene:SC.sheet,name:'Excel',age:'41',type:'Der komplizierte Typ',bg:'radial-gradient(120% 90% at 50% 30%,#2f9a5f,#0f4f2c)',tile:`<img src="${IMG.xl}" alt="Excel-Logo">`,bio:'„Ich brauche viel Aufmerksamkeit und mache selbst einfache Dinge kompliziert.“',flags:['Doppelfehler bei der Gruppeneinteilung','Spielt nur Einzel – nie im Team'],out:'Endlich Schluss mit Tabellenchaos!',inn:'Mutig. Die nächste Formel-Krise kommt bestimmt.'},
- {id:'time',kind:'green',scene:BALLS,name:'Mehr Freizeit',type:'Der Zeitschenker',bg:'radial-gradient(120% 90% at 50% 30%,#7b5cff,#2a0f9e)',tile:ICON.time,bio:'„Mit mir sparst du bei der Saisonplanung bis zu 20 Stunden pro Saison – Zeit für dein eigenes Match.“',flags:['Bis zu 20 Stunden pro Saison mehr','Endlich wieder selbst spielen'],perk:'Mehr Zeit für dein eigenes Tennis',inn:'Gute Wahl – ab auf den Platz!',out:'Sicher? Das wäre Zeit für dein eigenes Match.'},
+ {id:'time',kind:'green',scene:BALLS,name:'Mehr Zeit auf dem Platz',type:'Der Zeitschenker',bg:'radial-gradient(120% 90% at 50% 30%,#7b5cff,#2a0f9e)',tile:ICON.time,bio:'„Mit mir sparst du bei der Saisonplanung bis zu 20 Stunden pro Saison – Zeit für dein eigenes Match.“',flags:['Bis zu 20 Stunden pro Saison mehr','Endlich wieder selbst spielen'],perk:'Mehr Zeit für dein eigenes Tennis',inn:'Gute Wahl – ab auf den Platz!',out:'Sicher? Das wäre Zeit für dein eigenes Match.'},
  {id:'wa',kind:'red',scene:SC.chat,name:'WhatsApp',age:'17',type:'Die anhängliche Person',bg:'radial-gradient(120% 90% at 50% 30%,#2fbf73,#0d5a36)',tile:`<img src="${IMG.wa}" alt="WhatsApp-Logo">`,bio:'„Ich schreibe dir auch nach Feierabend. Ignorieren kannst du mich sowieso nicht.“',flags:['Netzroller um 23 Uhr','87 ungelesene Nachrichten'],out:'Tschüss, Nachrichtenchaos!',inn:'Viel Spaß mit 87 ungelesenen Nachrichten …'},
  {id:'signup',kind:'green',scene:BALLS,name:'Online-Anmeldung',type:'Die Unkomplizierte',bg:'radial-gradient(120% 90% at 50% 30%,#3fd88a,#0c6b47)',tile:ICON.signup,bio:'„Spieler und Eltern melden sich selbst an – rund um die Uhr, ohne Nachrichten-Pingpong.“',flags:['Anmeldung rund um die Uhr','Keine Anfrage geht verloren'],perk:'Anmeldung ohne Nachrichten-Pingpong',inn:'Match! Nie wieder Zettelwirtschaft.',out:'Sicher? Dann geht das Pingpong weiter.'},
  {id:'cal',kind:'red',scene:SC.cork,name:'Papierkalender',age:'∞',type:'Die alte Liebe',bg:'radial-gradient(120% 90% at 50% 30%,#d79a63,#7a4420)',tile:CAL,bio:'„Ich bin eher oldschool. Wenn sich etwas ändert, müssen wir ganz von vorne anfangen.“',flags:['Kommt nie über die Grundlinie hinaus','Verliert schnell den Spielstand'],out:'Zeit für etwas Neues!',inn:'Romantisch – aber der Radiergummi wird knapp.'},
  {id:'plan',kind:'green',scene:BALLS,name:'Saisonplanung',type:'Der Überblick-Typ',bg:'radial-gradient(120% 90% at 50% 30%,#5a2df0,#1c0a6b)',tile:ICON.plan,bio:'„Gruppen, Plätze und Trainer in einem Kalender – Kollisionen sehe ich, bevor sie passieren.“',flags:['Alle Gruppen auf einen Blick','Kollisionen? Nicht mit mir'],perk:'Die ganze Saison auf einen Blick',inn:'Überblick gewonnen – Spiel für dich!',out:'Sicher? Das Chaos wartet schon.'},
  {id:'support',kind:'green',scene:BALLS,name:'Persönliche Begleitung',type:'Der Treue',bg:'radial-gradient(120% 90% at 50% 30%,#8f6bff,#3408BC)',tile:ICON.support,bio:'„Ich lasse dich beim Umstieg nicht allein – mit persönlichem Ansprechpartner und Hilfe bei der Datenübernahme.“',flags:['Persönlicher Ansprechpartner','Hilfe bei der Datenübernahme'],perk:'Persönliche Begleitung beim Umstieg',inn:'Treue zahlt sich aus!',out:'Sicher? Allein ist der Umstieg schwerer.'},
- {id:'mp',kind:'mp',superOnly:true,scene:SC.court,name:'Matchplan',type:'Dein perfekter Partner',bg:'radial-gradient(120% 90% at 50% 30%,#3408BC,#14063f)',tile:`<img src="${IMG.sig}" alt="Matchplan-Logo">`,bio:'„Ich plane deine Saison, nehme Anmeldungen an und schenke dir Zeit für dein eigenes Tennis. Aber ich nehme nur ein Ass – kein einfaches Like.“',flags:['Alles in einer App','Nur als Ass zu haben'],out:'',inn:''}
+ {id:'mp',kind:'mp',superOnly:true,scene:SC.court,name:'Matchplan',type:'Dein perfekter Partner',bg:'radial-gradient(120% 90% at 50% 30%,#3408BC,#14063f)',tile:`<img src="${IMG.sig}" alt="Matchplan-Logo">`,bio:'„Ich plane deine Saison, nehme Anmeldungen an und schenke dir Zeit für dein eigenes Tennis. Aber ich nehme nur ein Super Like – kein einfaches Like.“',flags:['Alles in einer App','Nur mit Super Like'],out:'',inn:''}
 ];
 const deck=document.getElementById('deck'),toastEl=document.getElementById('toast'),count=document.getElementById('count');
 const btn={nope:document.getElementById('nope'),like:document.getElementById('like'),sup:document.getElementById('super'),rew:document.getElementById('rewind')};
@@ -214,7 +214,7 @@ function cardEl(c,back){
  const g=c.kind!=='red',mpc=c.kind==='mp';
  const el=document.createElement('div');el.className='card'+(back?' back':'');
  el.innerHTML=`<div class="photo" style="background:${c.bg}">${c.scene||''}<div class="tile${g?' pos':''}${mpc?' mp':''}">${c.tile}</div></div>
- <span class="stamp l">IN</span><span class="stamp n">OUT!</span><span class="stamp s">ASS</span>
+ <span class="stamp l">IN</span><span class="stamp n">OUT!</span><span class="stamp s">SUPER<br>LIKE</span>
  <div class="shade"></div>
  <div class="info"><span class="kind ${mpc?'gold':g?'green':'red'}">${mpc?'Perfect Match':g?'Green Flag':'Red Flag'}</span>
  <h2 class="name">${c.name}${c.age?` <small>${c.age}</small>`:''}</h2>
@@ -265,10 +265,10 @@ function fly(el,dir,x,y){
 function decide(dir,x=0,y=0){
  if(busy||i>=cards.length)return;
  const c=cards[i],el=deck.querySelector('.card:not(.back)');
- if(c.superOnly&&dir!=='super'){toast(dir==='nope'?'Matchplan wegwischen? Nicht mit uns. Nur ein Ass zählt!':'Ein Like reicht nicht – Matchplan will ein Ass! Wisch nach oben.');setPos(el,0,0,'transform .35s cubic-bezier(.2,.8,.3,1.25)');requestAnimationFrame(()=>{el.classList.remove('nudgeup');void el.offsetWidth;el.classList.add('nudgeup')});return}
+ if(c.superOnly&&dir!=='super'){toast(dir==='nope'?'Matchplan wegwischen? Nicht mit uns. Nur ein Super Like zählt!':'Ein Like reicht nicht – Matchplan will ein Super Like! Wisch nach oben.');setPos(el,0,0,'transform .35s cubic-bezier(.2,.8,.3,1.25)');requestAnimationFrame(()=>{el.classList.remove('nudgeup');void el.offsetWidth;el.classList.add('nudgeup')});return}
  if(!x&&!y)setPos(el,dir==='like'?40:dir==='nope'?-40:0,dir==='super'?-40:0);
  busy=true;votes[c.id]=dir;
- toast(c.superOnly?'Ass! Ihr seid ein perfektes Match.':dir==='nope'?c.out:dir==='super'?(c.kind!=='red'?'Ass! Volltreffer.':'Ein Ass für '+c.name+'? Wirklich?'):c.inn);
+ toast(c.superOnly?'Super Like! Ihr seid ein perfektes Match.':dir==='nope'?c.out:dir==='super'?(c.kind!=='red'?'Super Like! Volltreffer.':'Ein Super Like für '+c.name+'? Wirklich?'):c.inn);
  requestAnimationFrame(()=>fly(el,dir,x,y));
  setTimeout(()=>{hist.push(i);i++;busy=false;if(i>=cards.length)reveal();else render()},reduce?0:360);
 }
@@ -289,11 +289,14 @@ function bindLead(f,tag){
   const b=f.querySelector('button');b.disabled=true;
   const liked=cards.filter(c=>c.kind==='green'&&votes[c.id]&&votes[c.id]!=='nope').map(c=>c.name).join(', ');
   const redl=cards.filter(c=>c.kind==='red'&&votes[c.id]&&votes[c.id]!=='nope').map(c=>c.name).join(', ');
-  const data={email,name,quelle:'Swipe-Spiel',ergebnis:tag,green_flags_gelikt:liked||'-',red_flags_gelikt:redl||'-',zeit:new Date().toISOString()};
+  const how=c=>({like:'rechts (IN)',nope:'links (OUT)',super:'oben (SUPER LIKE)'})[votes[c.id]]||'-';
+  const data={email,name,quelle:'Swipe-Spiel',ergebnis:tag,red_flags_nach_rechts:redl||'keine',green_flags_gelikt:liked||'-'};
+  cards.filter(c=>c.kind==='red').forEach(c=>data['Red Flag '+c.name]=how(c));
+  data.alle_swipes=cards.map(c=>c.name+': '+how(c)).join(' | ');data.zeit=new Date().toISOString();
   if(FORM_ENDPOINT){
    try{const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
     if(!r.ok)throw new Error(r.status);
-    done(f,'Ass! Wir melden uns bei dir.','Bis gleich – ganz ohne Tabellenchaos.');
+    done(f,'Super! Wir melden uns bei dir.','Bis gleich – ganz ohne Tabellenchaos.');
    }catch(x){b.disabled=false;err.textContent='Das hat nicht geklappt. Schreib uns gern direkt an '+CONTACT+'.'}
   }else{
    const body=`Hallo Matchplan-Team,%0D%0A%0D%0Aich hatte gerade ein Match im Swipe-Spiel und möchte zuerst angeschrieben werden.%0D%0A%0D%0AName: ${encodeURIComponent(name||'-')}%0D%0AE-Mail: ${encodeURIComponent(email)}`;
@@ -319,7 +322,7 @@ function mpPopup(){
  m.innerHTML=`<div class="popbox"><span class="emo">${t.emo}</span><h2${t.bad?' class="bad"':''}>${t.h}</h2>
  ${n?`<div class="exes">${r.map(c=>`<span class="ex"><span class="av">${c.tile}</span><b>${c.name}</b></span>`).join('')}</div>`:''}
  <p>${t.p}</p>
- <div class="asshint"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span>Matchplan gibt es nur als Ass: Wisch nach oben!</span></div>
+ <div class="asshint"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span>Matchplan gibt es nur mit Super Like: Wisch nach oben!</span></div>
  <button class="ok2" type="button">${n>=2?'Zeig mir den Ausweg':'Zeig ihn mir'}</button></div>`;
  const b=m.querySelector('.ok2');b.addEventListener('click',()=>m.remove());b.focus();
 }
@@ -330,7 +333,7 @@ function reveal(){
  const liked=greens.filter(c=>votes[c.id]&&votes[c.id]!=='nope');
  const exit=n>=2,g=liked.length;
  const list=(liked.length?liked:greens).map(c=>`<li>${okIco}<span>${c.perk}</span></li>`).join('');
- const pre=n===0?'Du und Matchplan habt euch ein Ass gegeben.':n===1?`Fast perfekt – nur ${redLiked[0].name} steht noch im Weg.`:'Zeit für einen Neuanfang mit Matchplan.';
+ const pre=n===0?'Du und Matchplan habt euch ein Super Like gegeben.':n===1?`Fast perfekt – nur ${redLiked[0].name} steht noch im Weg.`:'Zeit für einen Neuanfang mit Matchplan.';
  const note=n===1?`<p class="note">Keine Sorge: Die Trennung von ${redLiked[0].name} übernehmen wir.</p>`:exit?`<p class="note">Wir helfen dir beim Schlussmachen – inklusive Datenübernahme.</p>`:'';
  const tag=(exit?'Ausweg':'Match')+` (Red Flags ${n}, Green Flags ${g})`;
  const m=overlay('Dein Match');
@@ -362,7 +365,7 @@ function showIntro(){
  <ul class="howto">
  <li><span class="g"><svg width="22" height="22" viewBox="0 0 24 24" fill="#57FF9B"><path d="M12 21s-8-5-8-11.2A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8 3.3C20 16 12 21 12 21z"/></svg></span><span><b>Nach rechts: IN</b><span class="t">Das gefällt dir.</span></span></li>
  <li><span class="g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span><b>Nach links: OUT!</b><span class="t">Nicht dein Typ.</span></span></li>
- <li><span class="g"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></span><span><b>Nach oben: ASS</b><span class="t">Absoluter Favorit.</span></span></li>
+ <li><span class="g"><svg width="22" height="22" viewBox="0 0 24 24" fill="#4fc3ff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></span><span><b>Nach oben: SUPER LIKE</b><span class="t">Absoluter Favorit.</span></span></li>
  </ul>
  <div class="swipehint" role="button" tabindex="0" aria-label="Spiel starten: nach rechts swipen oder Pfeiltaste rechts">Nach rechts swipen zum Starten <span class="arr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div>`;
  const c=m.querySelector('.icard'),st=c.querySelector('.stamp.l');
